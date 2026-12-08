@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<!-- Halaman form HP mandiri — dibuat 08/12/2026 21:06 dari spreadsheet "SIMONAS — Sekretariat Bakorwil III Malang". Jangan diubah manual; buat ulang lewat menu bila kode diperbarui. -->
+<!-- Halaman form HP mandiri — dibuat 08/12/2026 21:34 dari spreadsheet "SIMONAS — Sekretariat Bakorwil III Malang". Jangan diubah manual; buat ulang lewat menu bila kode diperbarui. -->
 <script>window.PS_API = "https://script.google.com/macros/s/AKfycbzlYE-5JfMBLRBaAfQOUfgXOmcdt2yYur5qMEp7C2OFOB3jj4lUOMWWH-obgYYaEbDxnA/exec";</script>
 <base target="_top">
 <meta charset="utf-8">
@@ -240,6 +240,7 @@
         <div class="actions" style="margin:0">
           <button class="btn small" id="btnUnduhBukti" type="button">⬇ Unduh tanda bukti (PDF)</button>
           <a class="btn small ghost hidden" id="hBuktiLink" target="_blank" rel="noopener">🔗 Buka link tanda bukti</a>
+          <button class="btn small ghost hidden" id="btnUlangBukti" type="button">↻ Coba lagi</button>
         </div>
         <div class="hint" id="hBuktiInfo">Simpan / bagikan link ini. Tanda bukti juga tersimpan di folder SIMONAS.</div>
       </div>
@@ -452,8 +453,48 @@
   $('pinIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') kirimPin(); });
 
   
+  
+  var KUNCI_FD = 'fd_' + String(window.PS_API || 'gas').slice(-24);
+  function bacaFd() { try { return JSON.parse(localStorage.getItem('ps_' + KUNCI_FD) || 'null'); } catch (e) { return null; } }
+  function simpanFd(d) { try { localStorage.setItem('ps_' + KUNCI_FD, JSON.stringify({ t: Date.now(), pin: PIN, data: d })); } catch (e) {   } }
+  function hapusFd() { try { localStorage.removeItem('ps_' + KUNCI_FD); } catch (e) {} }
+  function isoWib(geser) {
+    var t = new Date(Date.now() + 7 * 3600000 + (geser || 0) * 86400000);
+    return t.toISOString().slice(0, 10);
+  }
+  function segarkanTanggal(d) {
+    var a = d.antidatir || {};
+    d.hariIni = isoWib(0);
+    d.tglMin = a.mundur > 0 ? isoWib(-a.mundur) : '';
+    d.tglMaks = isoWib(a.maju || 0);
+  }
+  var sidikStruktur = function (d) {
+    return JSON.stringify([d.jenis, d.bidang, d.pemohon, d.klasVer, d.daftarNama, d.wajibDaftarNama, d.antidatir, d.blok, d.batasBatal, d.verifikasiBatal, d.tipeBerkas, d.unit, d.instansi, d.maxMb]);
+  };
+  var formDisentuh = false;
+  $('fAmbil').addEventListener('input', function () { formDisentuh = true; });
   function muatAwal() {
-  run('getFormData', PIN).then(function (data) {
+    var simpanan = (!PIN_SIDEBAR && PIN) ? bacaFd() : null;
+    var dariSimpanan = false;
+    if (simpanan && simpanan.data && simpanan.pin === PIN && Date.now() - simpanan.t < 14 * 86400000 && simpanan.data.klasifikasi) {
+      dariSimpanan = true;
+      segarkanTanggal(simpanan.data);
+      terapkanData(simpanan.data);
+    }
+    run('getFormData', PIN, simpanan && simpanan.data ? simpanan.data.klasVer || '' : '').then(function (data) {
+      if (!data.klasifikasi && simpanan && simpanan.data) data.klasifikasi = simpanan.data.klasifikasi;
+      if (!PIN_SIDEBAR) simpanFd(data);
+      if (!dariSimpanan) return terapkanData(data);
+      
+      if (sidikStruktur(data) !== sidikStruktur(D)) {
+        if (!formDisentuh && $('hasil').classList.contains('hidden')) terapkanData(data);
+        else { D = data; if (data.klasifikasi) siapkanKlas(); }
+      } else {
+        D.email = data.email;
+      }
+    }).catch(gagalMuat);
+  }
+  function terapkanData(data) {
     D = data;
     if (PIN && !PIN_SIDEBAR) store('pin', PIN);
     $('pinBox').classList.add('hidden');
@@ -465,6 +506,7 @@
 
     
     var seg = $('jenisSeg');
+    seg.innerHTML = '';
     D.jenis.forEach(function (j) {
       var b = document.createElement('button');
       b.type = 'button'; b.textContent = j.nama; b.dataset.kode = j.kode;
@@ -495,10 +537,17 @@
     var lastJ = load('jenis');
     pilihJenis(D.jenis.some(function (j) { return j.kode === lastJ; }) ? lastJ : D.jenis[0].kode);
 
-    openTab(['unggah', 'batal'].indexOf(START) > -1 ? START : 'ambil');
-  }).catch(function (e) {
+    if (!terapkanData.sudah) openTab(['unggah', 'batal'].indexOf(START) > -1 ? START : 'ambil');
+    terapkanData.sudah = true;
+  }
+  function gagalMuat(e) {
     $('pinBtn').disabled = false; $('pinBtn').textContent = 'Masuk';
-    if (errPin(e)) { store('pin', ''); return tampilPin(/DIPERLUKAN/.test(String(e && e.message || e)) ? '' : errText(e)); }
+    if (errPin(e)) {
+      store('pin', ''); hapusFd();
+      if (terapkanData.sudah) { location.reload(); return; }   
+      return tampilPin(/DIPERLUKAN/.test(String(e && e.message || e)) ? '' : errText(e));
+    }
+    if (terapkanData.sudah) return;   
     $('loading').classList.add('hidden');
     var t = errText(e);
     if (/permission|access the requested document/i.test(t)) {
@@ -506,9 +555,8 @@
         'ubah "Execute as" menjadi "Me", lalu Version: New version › Deploy.\n\nDetail: ' + t;
     }
     show($('fatal'), 'err', 'Gagal memuat form: ' + t);
-  });
   }
-  muatAwal();
+  setTimeout(muatAwal, 0);   
 
   
   function pilihJenis(kode) {
@@ -778,6 +826,7 @@
         perihal: $('perihal').value.trim(), tujuan: $('tujuan').value.trim(), pemohon: $('pemohon').value.trim(),
         bidang: $('bidang').value, email: em, keterangan: $('ket').value.trim(), file: file,
         peserta: (D.daftarNama || {})[jenisAktif] ? namaDaftar() : [],
+        buktiNanti: true,
         alasanTanggal: cekArah() ? $('alasan').value.trim() : ''
       });
     }).then(function (r) {
@@ -785,6 +834,7 @@
       store('jenis', jenisAktif); store('klas_' + jenisAktif, $('klas').value.trim()); simpanRiwayatKlas($('klas').value.trim());
       tampilHasil(r);
       token = newToken();
+      if (r.kunciBukti) mintaBukti(r);
     }).catch(function (e2) {
       show(msg, 'err', errText(e2));
     }).then(function () {
@@ -826,6 +876,29 @@
       (D.batasBatal > 0 ? ' Bila tidak jadi dipakai, batalkan lewat tab "🚫 Batalkan" paling lambat ' + D.batasBatal + ' hari sejak hari ini.' : ''));
     else show($('msgH'), 'ok', 'Berkas tersimpan. Status: SELESAI.');
     window.scrollTo(0, 0);
+  }
+
+  
+  function mintaBukti(r) {
+    $('hBukti').classList.remove('hidden');
+    $('btnUnduhBukti').classList.add('hidden');
+    $('hBuktiLink').classList.add('hidden');
+    $('btnUlangBukti').classList.add('hidden');
+    $('hBuktiInfo').innerHTML = '<span class="spin"></span>Menyiapkan tanda bukti (PDF)… nomor Anda sudah tercatat.';
+    run('buatBuktiNomor', PIN, r.id, r.kunciBukti).then(function (b) {
+      if ($('hId').textContent !== r.id) return;   
+      buktiTerakhir = b.buktiPdf ? { data: b.buktiPdf, nama: b.buktiNama || (r.id + ' - Bukti Permintaan Nomor.pdf') } : null;
+      $('btnUnduhBukti').classList.toggle('hidden', !buktiTerakhir);
+      if (b.bukti) { $('hBuktiLink').href = b.bukti; $('hBuktiLink').classList.remove('hidden'); }
+      $('hBuktiInfo').textContent = b.peringatanBukti ? b.peringatanBukti
+        : 'Simpan / bagikan link ini. Tanda bukti juga tersimpan di folder SIMONAS' + (b.linkUnggah ? '; QR di dalamnya menuju halaman unggah scan nomor ini.' : '.');
+    }).catch(function (e) {
+      if ($('hId').textContent !== r.id) return;
+      $('hBuktiInfo').textContent = 'Tanda bukti belum berhasil dibuat (' + errText(e) + '). Nomor Anda tetap sah.';
+      var u = $('btnUlangBukti');
+      u.classList.remove('hidden');
+      u.onclick = function () { mintaBukti(r); };
+    });
   }
 
   
