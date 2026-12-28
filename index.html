@@ -123,11 +123,13 @@
     <div class="logo">📨</div>
     <div><h1>SIMONAS <span style="font-weight:600;font-size:.72em;color:var(--mu)">Sistem Penomoran Surat</span></h1><small id="org">Memuat…</small></div>
   </div>
+
   <div class="tabs">
     <button class="tab" data-tab="ambil" type="button">➕ Permintaan</button>
     <button class="tab hidden" data-tab="unggah" id="tabBtnU" type="button">📎 Unggah</button>
     <button class="tab" data-tab="batal" type="button">🚫 Batalkan</button>
   </div>
+
   <div id="loading" class="loading"><span class="spin"></span>Memuat data…</div>
   <div id="pinBox" class="card hidden">
     <div style="font-weight:700;font-size:15px">🔒 Kode akses form</div>
@@ -137,14 +139,17 @@
     <button class="btn" id="pinBtn" type="button">Masuk</button>
   </div>
   <div id="fatal" class="msg"></div>
+
   
   <section id="tab-ambil" class="hidden">
     <form id="fAmbil" class="card" autocomplete="off" novalidate>
       <label class="req">Jenis surat</label>
       <div id="jenisSeg" class="seg"></div>
+
       <label class="req" for="tgl">Tanggal surat</label>
       <input type="date" id="tgl" required style="max-width:260px">
       <div class="hint" id="tglInfo"></div>
+
       <div class="anti hidden" id="boxAnti">
         <div class="ttl" id="antiTtl">⏪ Surat antidatir (tanggal sebelum hari ini)</div>
         <label for="alasan" id="alasanLbl" class="req">Alasan tanggal mundur</label>
@@ -163,6 +168,7 @@
         </datalist>
         <div class="hint" id="antiHint">Sistem otomatis menjaga urutan nomor sesuai tanggal surat.</div>
       </div>
+
       <div class="grid">
         <div>
           <label class="req" for="pemohon">Nama pemohon</label>
@@ -174,36 +180,46 @@
           <select id="bidang"><option value="">— pilih —</option></select>
         </div>
       </div>
+
       <label for="klas" id="klasLbl">Kode klasifikasi arsip</label>
       <div class="ac">
         <input id="klas" autocomplete="off" spellcheck="false" placeholder="Ketik kode atau kata kunci — mis. cuti, perjalanan dinas, 800.1.11">
         <div id="acList" class="aclist hidden" role="listbox"></div>
       </div>
       <div class="hint" id="klasInfo">Sumber: Pergub Jatim No. 30 Tahun 2023.</div>
+
       <label class="req" for="perihal">Perihal</label>
       <textarea id="perihal" maxlength="500" placeholder="mis. Usul Kenaikan Gaji Berkala a.n. …" required></textarea>
+
       <div id="boxDaftar" class="hidden">
         <label for="daftar" id="daftarLbl" class="req">Peserta</label>
         <textarea id="daftar" maxlength="12000" rows="4" placeholder="Satu nama per baris, mis.&#10;Dr. Ir. Nama Pejabat, MT.&#10;Nama Staf"></textarea>
         <div class="hint" id="daftarInfo">Satu nama per baris (maks. 100 nama). Ikut tercetak di tanda bukti.</div>
       </div>
+
       <label for="tujuan">Tujuan / kepada <span class="opt">(opsional)</span></label>
       <input id="tujuan" maxlength="300" placeholder="mis. Kepala BKD Provinsi Jawa Timur">
+
       <label for="email" class="req">Email <span class="opt">(untuk konfirmasi & pembatalan)</span></label>
       <input type="email" id="email" maxlength="120" placeholder="nama@instansi.go.id" autocomplete="email">
+
       <label for="ket">Keterangan <span class="opt">(opsional)</span></label>
       <input id="ket" maxlength="500" placeholder="Catatan tambahan">
+
       <label class="req" for="fileT">Scan surat yang SUDAH ditandatangani pimpinan</label>
       <label class="drop" id="dropT">
         <input type="file" id="fileT" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
         <span id="dropTText">✍ Klik atau seret scan surat ber-TTD ke sini (PDF/JPG/PNG/DOC, maks. <span class="mx">10</span> MB)</span>
       </label>
       <div class="hint">Pindai surat yang sudah ditandatangani pimpinan, lalu lampirkan di sini. Scan ini langsung menjadi arsip surat — tidak perlu dipindai ulang.</div>
+
       <div class="infoNo">🔒 <b>TTD dulu, nomor kemudian.</b> Nomor surat baru keluar setelah scan surat ber-TTD dilampirkan dan permintaan dikirim — tidak ada perkiraan nomor.
         Nomor terbit lengkap dengan tanda bukti ber-QR dan status langsung <b>SELESAI</b>.</div>
+
       <div id="msgA" class="msg"></div>
       <button class="btn" id="btnA" type="submit">Minta Nomor</button>
     </form>
+
     <div id="hasil" class="card result hidden">
       <div class="check">✓</div>
       <div style="font-weight:600">Permintaan nomor berhasil — nomor Anda:</div>
@@ -245,6 +261,7 @@
       <button class="btn ghost" id="btnLagi" type="button">➕ Permintaan nomor lain</button>
     </div>
   </section>
+
   
   <section id="tab-unggah" class="hidden">
     <div class="card">
@@ -255,6 +272,7 @@
       <input id="cariU" placeholder="🔎 Saring: nomor / perihal / pemohon" style="margin-top:8px">
       <select id="selU" size="7" style="margin-top:6px"></select>
       <div class="hint" id="infoU"></div>
+
       <label>Berkas scan</label>
       <label class="drop" id="dropU">
         <input type="file" id="fileU" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
@@ -264,6 +282,7 @@
       <button class="btn" id="btnU" type="button">Unggah &amp; tandai SELESAI</button>
     </div>
   </section>
+
   
   <section id="tab-batal" class="hidden">
     <div class="card">
@@ -282,9 +301,11 @@
         </div>
       </div>
       <div class="hint" id="infoB"></div>
+
       <label class="req" for="selB">Nomor yang akan dibatalkan</label>
       <select id="selB" size="6"></select>
       <div class="hint" id="detailB"></div>
+
       <label class="req" for="alasanB">Alasan pembatalan</label>
       <input id="alasanB" list="dlBatal" maxlength="300" placeholder="mis. Surat tidak jadi dikirim">
       <datalist id="dlBatal">
@@ -294,13 +315,16 @@
         <option value="Kegiatan dibatalkan">
         <option value="Nomor terambil ganda">
       </datalist>
+
       <label class="chk"><input type="checkbox" id="yakinB"><span>Saya paham nomor yang dibatalkan <b>tetap tercatat</b> dengan status BATAL dan <b>tidak dapat dipakai lagi</b>.</span></label>
       <div id="msgB" class="msg"></div>
       <button class="btn danger" id="btnB" type="button">Batalkan Nomor</button>
     </div>
   </section>
+
   <div class="foot" id="foot"></div>
 </div>
+
 <script>
 (function () {
   'use strict';
@@ -317,6 +341,7 @@
   var PIN_SIDEBAR = "";
   var D = null, jenisAktif = '', fileT = null, fileH = null, fileU = null, token = newToken(), listU = [], buktiTerakhir = null;
   var $ = function (id) { return document.getElementById(id); };
+
   
   function run(fn) {
     var args = Array.prototype.slice.call(arguments, 1);
@@ -371,6 +396,7 @@
   function load(k) { try { return localStorage.getItem('ps_' + k) || ''; } catch (e) { return ''; } }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function jenisObj() { return (D.jenis || []).filter(function (j) { return j.kode === jenisAktif; })[0]; }
+
   function readFile(file) {
     return new Promise(function (resolve, reject) {
       if (!file) return resolve(null);
@@ -383,6 +409,7 @@
       fr.readAsDataURL(file);
     });
   }
+
   var TIPE_OK = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
   function setupDrop(dropId, inputId, textId, onPick, msgId) {
     var drop = $(dropId), input = $(inputId), text = $(textId), def = text.innerHTML;
@@ -405,6 +432,7 @@
     drop.addEventListener('drop', function (e) { if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
     return function reset() { input.value = ''; pick(null); };
   }
+
   
   function openTab(name) {
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) { b.classList.toggle('on', b.dataset.tab === name); });
@@ -417,6 +445,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
     b.addEventListener('click', function () { if (D) openTab(b.dataset.tab); });
   });
+
   
   var PIN = PIN_SIDEBAR || load('pin') || '';
   function tampilPin(pesan) {
@@ -435,6 +464,7 @@
   }
   $('pinBtn').addEventListener('click', kirimPin);
   $('pinIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') kirimPin(); });
+
   
   
   var KUNCI_FD = 'fd_' + String(window.PS_API || 'gas').slice(-24);
@@ -487,6 +517,7 @@
     aturTabU();
     Array.prototype.forEach.call(document.querySelectorAll('.mx'), function (s) { s.textContent = D.maxMb; });
     if (!D.jenis.length) { show($('fatal'), 'err', 'Belum ada jenis surat aktif. Hubungi admin.'); return; }
+
     
     var seg = $('jenisSeg');
     seg.innerHTML = '';
@@ -504,6 +535,7 @@
     $('bidang').innerHTML = '<option value="">— pilih —</option>' + D.bidang.map(function (b) {
       return '<option value="' + esc(b.nama) + '">' + esc((b.kode ? b.kode + ' — ' : '') + b.nama) + '</option>';
     }).join('');
+
     
     $('tgl').value = D.hariIni;
     $('tgl').max = D.tglMaks;
@@ -518,6 +550,7 @@
     pilihBidang(load('bidang'));
     var lastJ = load('jenis');
     pilihJenis(D.jenis.some(function (j) { return j.kode === lastJ; }) ? lastJ : D.jenis[0].kode);
+
     if (!terapkanData.sudah) openTab(['unggah', 'batal'].indexOf(START) > -1 ? START : 'ambil');
     terapkanData.sudah = true;
   }
@@ -538,6 +571,7 @@
     show($('fatal'), 'err', 'Gagal memuat form: ' + t);
   }
   setTimeout(muatAwal, 0);   
+
   
   function pilihJenis(kode) {
     jenisAktif = kode;
@@ -564,6 +598,7 @@
     return $('daftar').value.split(/\r?\n/).map(function (x) { return x.replace(/^\s*\d{1,3}\s*[.)]\s*/, '').trim(); })
       .filter(function (x) { return x; });
   }
+
   
   var KL = [], KMAP = {};
   function siapkanKlas() {
@@ -578,6 +613,7 @@
   }
   function induk(kode) { var i = kode.lastIndexOf('.'); return i > 0 ? kode.slice(0, i) : ''; }
   function judulPendek(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+
   function infoKlas() {
     var v = $('klas').value.trim();
     var k = KMAP[v];
@@ -591,6 +627,7 @@
       $('klasInfo').textContent = 'Sumber: Pergub Jatim No. 30 Tahun 2023 (' + KL.length + ' kode).';
     }
   }
+
   var acIdx = -1, acRows = [];
   function cariKlas(q) {
     q = q.trim().toLowerCase();
@@ -670,6 +707,7 @@
     var el = e.target.closest('.aci'); if (!el) return;
     e.preventDefault(); pilihKlas(acRows[Number(el.dataset.i)]);
   });
+
   
   function pilihBidang(nama) {
     nama = String(nama || '').trim().toLowerCase();
@@ -679,6 +717,7 @@
     if (b) $('bidang').value = b.nama;
   }
   $('bidang').addEventListener('change', preview);
+
   var LABEL_METODE = {
     'NORMAL': 'Nomor urut biasa',
     'ANTIDATIR': 'Antidatir — nomor urut biasa',
@@ -690,6 +729,7 @@
   function badge(metode) {
     return '<span class="badge ' + (metode === 'NORMAL' ? 'n' : (metode === 'POSTDATIR' ? 'm' : 'a')) + '">' + esc(LABEL_METODE[metode] || metode) + '</span>';
   }
+
    
   var arahLalu = null;
   function cekArah() {
@@ -703,11 +743,13 @@
         $('alasanLbl').textContent = 'Alasan tanggal maju';
         $('alasan').setAttribute('list', 'dlAlasanMaju');
         $('alasan').placeholder = 'mis. Surat disiapkan lebih awal untuk tanggal kegiatan';
+
       } else if (arah === 'mundur') {
         $('antiTtl').textContent = '⏪ Surat antidatir (tanggal sebelum hari ini)';
         $('alasanLbl').textContent = 'Alasan tanggal mundur';
         $('alasan').setAttribute('list', 'dlAlasanMundur');
         $('alasan').placeholder = 'mis. Surat sudah ditandatangani, nomor belum diambil';
+
       }
       if (arahLalu !== null && arah) $('alasan').value = '';
       arahLalu = arah;
@@ -728,8 +770,10 @@
     $('alasanLbl').className = wajib ? 'req' : '';
     return arah;
   }
+
   
   function preview() { cekArah(); }
+
   $('tgl').addEventListener('change', preview);
   $('pemohon').addEventListener('change', function () {
     var nm = $('pemohon').value.trim().toLowerCase();
@@ -739,9 +783,11 @@
       if (p.bidang) { pilihBidang(p.bidang); preview(); }
     }
   });
+
   
   var resetT = setupDrop('dropT', 'fileT', 'dropTText', function (f) { fileT = f; setTimeout(segarkanGalatA, 0); }, 'msgA');
   var resetH = setupDrop('dropH', 'fileH', 'dropHText', function (f) { fileH = f; }, 'msgUH');
+
   function fmtTglId(iso) {
     var b = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? (+m[3]) + ' ' + b[+m[2] - 1] + ' ' + m[1] : iso;
@@ -780,12 +826,14 @@
   $('fAmbil').addEventListener('input', function () { setTimeout(segarkanGalatA, 0); });
   $('fAmbil').addEventListener('change', function () { setTimeout(segarkanGalatA, 0); });
   $('fAmbil').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.seg')) setTimeout(segarkanGalatA, 0); });
+
   $('fAmbil').addEventListener('submit', function (e) {
     e.preventDefault();
     var msg = $('msgA'); show(msg); galatValidasiA = false;
     var err = cekIsianA();
     var j = jenisObj(), em = $('email').value.trim();
     if (err.length) { galatValidasiA = true; show(msg, 'err', err.join('\n')); return; }
+
     var btn = $('btnA');
     btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Mengunggah scan surat & memproses nomor…';
     readFile(fileT).then(function (scanTtd) {
@@ -810,6 +858,7 @@
       btn.disabled = false; btn.textContent = 'Minta Nomor';
     });
   });
+
   var hasilTerakhir = null;
   function tampilHasil(r) {
     hasilTerakhir = r;
@@ -850,6 +899,7 @@
       (D.batasBatal > 0 ? ' Bila surat tidak jadi dipakai, batalkan lewat tab "🚫 Batalkan" paling lambat ' + D.batasBatal + ' hari sejak hari ini.' : ''));
     window.scrollTo(0, 0);
   }
+
   
   $('btnUH').addEventListener('click', function () {
     var msg = $('msgUH'); show(msg);
@@ -870,6 +920,7 @@
       .catch(function (e) { show(msg, 'err', errText(e)); })
       .then(function () { btn.disabled = false; btn.textContent = 'Unggah & tandai SELESAI'; });
   });
+
   
   function mintaBukti(r) {
     $('hBukti').classList.remove('hidden');
@@ -896,6 +947,7 @@
       u.onclick = function () { mintaBukti(r); };
     });
   }
+
   
   $('btnUnduhBukti').addEventListener('click', function () {
     if (!buktiTerakhir) return;
@@ -911,6 +963,7 @@
       else show($('msgH'), 'err', 'Unduhan diblokir browser. Buka link tanda bukti atau minta admin.');
     }
   });
+
   $('btnCopy').addEventListener('click', function () {
     var t = $('hNomor').textContent, b = this;
     function done() { b.textContent = '✔ Tersalin'; setTimeout(function () { b.textContent = '📋 Salin nomor'; }, 1600); }
@@ -923,6 +976,7 @@
       document.body.removeChild(ta);
     }
   });
+
   $('btnLagi').addEventListener('click', function () {
     ['perihal', 'tujuan', 'ket', 'alasan', 'daftar'].forEach(function (id) { $(id).value = ''; });
     buktiTerakhir = null;
@@ -934,8 +988,10 @@
     preview();
     $('perihal').focus();
   });
+
   
   var resetU = setupDrop('dropU', 'fileU', 'dropUText', function (f) { fileU = f; }, 'msgU');
+
   function renderU() {
     var q = $('cariU').value.trim().toLowerCase();
     var sel = $('selU'), cur = sel.value;
@@ -948,6 +1004,7 @@
     $('infoU').textContent = !listU.length ? '🎉 Semua nomor sudah ada berkasnya.'
       : rows.length + ' dari ' + listU.length + ' nomor' + (nG ? ' — ' + nB + ' belum ada berkas, ' + nG + ' 🔁 dapat diganti berkasnya (admin).' : ' belum ada berkas.');
   }
+
   
   
   var cekU = false;
@@ -959,6 +1016,7 @@
     cekU = true;
     run('getTanpaBerkas', PIN).then(function (rows) { listU = rows || []; b.classList.toggle('hidden', !listU.length); }).catch(function () {   });
   }
+
   function loadU() {
     $('infoU').innerHTML = '<span class="spin"></span>Memuat daftar…';
     (D && D.admin ? run('getDaftarUnggah', PIN).then(function (r) { return r.list; }) : run('getTanpaBerkas', PIN)).then(function (rows) {
@@ -969,6 +1027,7 @@
   }
   $('cariU').addEventListener('input', renderU);
   $('btnRefresh').addEventListener('click', loadU);
+
   $('btnU').addEventListener('click', function () {
     var msg = $('msgU'); show(msg);
     var id = $('selU').value;
@@ -985,6 +1044,7 @@
       .catch(function (e) { show(msg, 'err', errText(e)); })
       .then(function () { btn.disabled = false; btn.textContent = 'Unggah & tandai SELESAI'; });
   });
+
   
   
   var listB = [], dataB = null, tokenB = newToken(), siapB = false, sesiB = '', emailSesiB = '';
