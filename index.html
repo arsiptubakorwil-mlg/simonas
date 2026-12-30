@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<!-- Halaman form HP mandiri — dibuat 30/12/2026 11:02 dari spreadsheet "SIMONAS — Sekretariat Bakorwil III Malang". Jangan diubah manual; buat ulang lewat menu bila kode diperbarui. -->
+<!-- Halaman form HP mandiri — dibuat 30/12/2026 11:58 dari spreadsheet "SIMONAS — Sekretariat Bakorwil III Malang". Jangan diubah manual; buat ulang lewat menu bila kode diperbarui. -->
 <script>window.PS_API = "https://script.google.com/macros/s/AKfycbzlYE-5JfMBLRBaAfQOUfgXOmcdt2yYur5qMEp7C2OFOB3jj4lUOMWWH-obgYYaEbDxnA/exec";</script>
 <base target="_top">
 <meta charset="utf-8">
@@ -545,7 +545,10 @@
     $('pinBox').classList.add('hidden');
     $('loading').classList.add('hidden');
     $('org').textContent = [D.unit, D.instansi].filter(Boolean).join(' • ');
-    $('foot').textContent = [D.unit, D.instansi].filter(Boolean).join(' ') + (D.email ? ' • masuk sebagai ' + D.email : '');
+    
+    var VERSI_HALAMAN = '2.6.3', vServer = (D.app && D.app.versi) || '?';
+    $('foot').textContent = [D.unit, D.instansi].filter(Boolean).join(' ') + (D.email ? ' • masuk sebagai ' + D.email : '') +
+      ' • SIMONAS v' + vServer + (vServer !== VERSI_HALAMAN ? ' (halaman v' + VERSI_HALAMAN + ')' : '');
     aturTabU();
     Array.prototype.forEach.call(document.querySelectorAll('.mx'), function (s) { s.textContent = D.maxMb; });
     if (!D.jenis.length) { show($('fatal'), 'err', 'Belum ada jenis surat aktif. Hubungi admin.'); return; }
