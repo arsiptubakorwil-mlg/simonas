@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<!-- Halaman form HP mandiri — dibuat 30/12/2026 10:00 dari spreadsheet "SIMONAS — Sekretariat Bakorwil III Malang". Jangan diubah manual; buat ulang lewat menu bila kode diperbarui. -->
+<!-- Halaman form HP mandiri — dibuat 30/12/2026 11:02 dari spreadsheet "SIMONAS — Sekretariat Bakorwil III Malang". Jangan diubah manual; buat ulang lewat menu bila kode diperbarui. -->
 <script>window.PS_API = "https://script.google.com/macros/s/AKfycbzlYE-5JfMBLRBaAfQOUfgXOmcdt2yYur5qMEp7C2OFOB3jj4lUOMWWH-obgYYaEbDxnA/exec";</script>
 <base target="_top">
 <meta charset="utf-8">
@@ -178,6 +178,7 @@
         <div>
           <label for="bidang" id="bidangLbl" class="req">Bidang / unit pengolah</label>
           <select id="bidang"><option value="">— pilih —</option></select>
+          <div class="hint hidden" id="bidangHint"></div>
         </div>
       </div>
 
@@ -507,7 +508,38 @@
       }
     }).catch(gagalMuat);
   }
+  
+  var bannerDiminta = '';
+  function pasangBanner(src) {
+    if (!/^data:image\/(png|jpeg|webp|gif);base64,/.test(src)) return;
+    var w = document.querySelector('.banner');
+    if (!w) {
+      w = document.createElement('div'); w.className = 'banner';
+      w.innerHTML = '<img alt="Header SIMONAS">';
+      var wr = document.querySelector('.wrap'); wr.insertBefore(w, wr.firstChild);
+      document.body.classList.add('adaBanner');
+    }
+    var img = w.querySelector('img');
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+  }
+  function aturBanner(d) {
+    if (!window.PS_API || !d || !d.bannerId) return;
+    var k = 'ps_banner_' + d.bannerId, s = null;
+    try { s = localStorage.getItem(k); } catch (e) {}
+    if (s) return pasangBanner(s);
+    if (bannerDiminta === d.bannerId) return;
+    bannerDiminta = d.bannerId;
+    run('getBanner', PIN).then(function (r) {
+      if (!r || !r.src || r.id !== d.bannerId) return;
+      pasangBanner(r.src);
+      try {
+        for (var i = localStorage.length - 1; i >= 0; i--) { var kk = localStorage.key(i); if (kk && kk.indexOf('ps_banner_') === 0) localStorage.removeItem(kk); }
+        localStorage.setItem(k, r.src);
+      } catch (e) {   }
+    }).catch(function () { bannerDiminta = ''; });
+  }
   function terapkanData(data) {
+    aturBanner(data);
     D = data;
     if (PIN && !PIN_SIDEBAR) store('pin', PIN);
     $('pinBox').classList.add('hidden');
@@ -532,9 +564,7 @@
     
     $('dlPemohon').innerHTML = D.pemohon.map(function (p) { return '<option value="' + esc(p.nama) + '">' + esc(p.bidang || p.email || '') + '</option>'; }).join('');
     
-    $('bidang').innerHTML = '<option value="">— pilih —</option>' + D.bidang.map(function (b) {
-      return '<option value="' + esc(b.nama) + '">' + esc((b.kode ? b.kode + ' — ' : '') + b.nama) + '</option>';
-    }).join('');
+    isiBidang();
 
     
     $('tgl').value = D.hariIni;
@@ -585,6 +615,7 @@
     $('bidangLbl').innerHTML = 'Bidang / unit pengolah' + (wajibUnit ? '' : ' <span class="opt">(opsional)</span>');
     $('klas').value = load('klas_' + kode) || '';
     infoKlas();
+    isiBidang();
     
     var lbl = (D.daftarNama || {})[kode] || '';
     $('boxDaftar').classList.toggle('hidden', !lbl);
@@ -709,12 +740,25 @@
   });
 
   
+  
+  function isiBidang() {
+    var izin = ((D && D.batasBidang) || {})[jenisAktif];
+    var lama = $('bidang').value;
+    var rows = D.bidang.filter(function (b) { return !izin || izin.indexOf(b.kode) > -1; });
+    $('bidang').innerHTML = (rows.length === 1 && izin ? '' : '<option value="">— pilih —</option>') + rows.map(function (b) {
+      return '<option value="' + esc(b.nama) + '">' + esc((b.kode ? b.kode + ' — ' : '') + b.nama) + '</option>';
+    }).join('');
+    if (rows.some(function (b) { return b.nama === lama; })) $('bidang').value = lama;
+    var h = $('bidangHint');
+    h.classList.toggle('hidden', !izin);
+    if (izin) h.textContent = '🔒 ' + ((jenisObj() || {}).nama || jenisAktif) + ' hanya untuk ' + rows.map(function (b) { return b.nama; }).join(' / ') + '.';
+  }
   function pilihBidang(nama) {
     nama = String(nama || '').trim().toLowerCase();
     if (!nama) return;
     var b = D.bidang.filter(function (x) { return x.nama.toLowerCase() === nama || (x.kode && x.kode.toLowerCase() === nama); })[0];
     if (!b && /subbag|sekretariat/.test(nama)) b = D.bidang.filter(function (x) { return /sekretariat/i.test(x.nama); })[0];
-    if (b) $('bidang').value = b.nama;
+    if (b && [].some.call($('bidang').options, function (o) { return o.value === b.nama; })) $('bidang').value = b.nama;
   }
   $('bidang').addEventListener('change', preview);
 
